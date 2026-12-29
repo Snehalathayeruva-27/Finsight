@@ -3,3 +3,4 @@ Flask-SQLAlchemy
 Werkzeug
 python-dotenv
 gunicorn
+reportlab
