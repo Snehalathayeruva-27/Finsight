@@ -1114,22 +1114,24 @@ def analytics():
     monthly_income = total_income
     monthly_expense = total_expense
     monthly_savings = monthly_income - monthly_expense
+    
+
     # Expense Breakdown
     expense_breakdown = []
 
     for item in expense_chart:
         category = item[0]
-        amount = item[1]
+        amount = item[1] or 0
 
-    percent = 0
-    if monthly_expense > 0:
-        percent = round((amount / monthly_expense) * 100)
+        percent = 0
+        if monthly_expense > 0:
+            percent = round((amount / monthly_expense) * 100)
 
-    expense_breakdown.append({
-        "category": category,
-        "amount": amount,
-        "percent": percent
-    })
+        expense_breakdown.append({
+            "category": category,
+            "amount": amount,
+            "percent": percent
+        })
     # AI Financial Advisor
 
     if monthly_income == 0:
@@ -1215,20 +1217,17 @@ def analytics():
 
     else:
        budget_alert = "✅ Your budget is under control."
+        # Goal Details
     if goal:
         goal_name = goal[0]
         target_amount = goal[1]
         saved_amount = goal[2]
     else:
-       goal_name = "No Goal"
-       target_amount = 0
-       saved_amount = 0
+        goal_name = "No Goal"
+        target_amount = 0
+        saved_amount = 0
 
-    goal_percent = 0
-    if target_amount > 0:
-        goal_percent = round((saved_amount / target_amount) * 100)
-    if total_investment == 0:
-        investment_alert = "No investments added."
+    # Goal Progress
     if target_amount > 0:
         goal_percent = round((saved_amount / target_amount) * 100)
     else:
@@ -1237,18 +1236,18 @@ def analytics():
     remaining_goal = target_amount - saved_amount
 
     if remaining_goal < 0:
-       remaining_goal = 0
-
+        remaining_goal = 0
+        # Investment Alert
+    if total_investment == 0:
+        investment_alert = "No investments added."
     elif profit > 0:
         investment_alert = f"📈 Great! Your investments are in profit by ₹{profit:.2f}."
-
     elif profit < 0:
         investment_alert = f"📉 Your investments are in loss by ₹{abs(profit):.2f}."
-
     else:
         investment_alert = "➖ No profit or loss in your investments."
-    # Monthly Financial Summary
 
+    # Monthly Financial Summary
     monthly_summary = f"""
     Monthly Income : ₹{monthly_income}
 
@@ -1257,7 +1256,6 @@ def analytics():
     Monthly Savings : ₹{monthly_savings}
 
     Financial Health : {health_status}
-
     """
     # Previous Month Data (Demo)
     last_income = 180000
@@ -1271,14 +1269,15 @@ def analytics():
     insights = []
 
 # Savings comparison
+    savings_percent = 0
+
     if monthly_income > 0:
         savings_percent = round((monthly_savings / monthly_income) * 100)
 
     if savings_percent >= 20:
         insights.append(f"📈 Great! You saved {savings_percent}% of your monthly income.")
     else:
-        insights.append(f"💡 Try saving at least 20% of your monthly income.")
-
+        insights.append("💡 Try saving at least 20% of your monthly income.")
 # Expense check
     if monthly_expense > (monthly_income * 0.8):
         insights.append("⚠️ Your expenses are very high this month.")
