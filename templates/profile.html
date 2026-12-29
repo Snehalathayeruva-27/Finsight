@@ -2,67 +2,156 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
     <title>Profile - FinSight</title>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f5ff;
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
         }
 
-        .container {
-            width: 400px;
-            margin: 50px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 15px gray;
+        body{
+            background:#f4f7fb;
+            padding:40px;
         }
 
-        h1 {
-            text-align: center;
-            color: #2563eb;
+        .container{
+            width:550px;
+            margin:auto;
+            background:#fff;
+            border-radius:18px;
+            padding:30px;
+            box-shadow:0 10px 25px rgba(0,0,0,.12);
         }
 
-        h2 {
-            text-align: center;
+        h1{
+            text-align:center;
+            color:#2563eb;
+            margin-bottom:5px;
         }
 
-        label {
-            font-weight: bold;
+        h2{
+            text-align:center;
+            color:#1e293b;
+            margin-bottom:20px;
         }
 
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 8px 0 15px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            box-sizing: border-box;
+        h3{
+            color:#2563eb;
+            margin-bottom:15px;
+            margin-top:20px;
+            border-left:5px solid #2563eb;
+            padding-left:10px;
         }
 
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
+        .profile-card{
+            background:linear-gradient(135deg,#2563eb,#1d4ed8);
+            color:white;
+            border-radius:18px;
+            text-align:center;
+            padding:25px;
+            margin-bottom:25px;
         }
 
-        a {
-            display: block;
-            text-align: center;
-            margin-top: 15px;
-            color: #2563eb;
-            text-decoration: none;
+        .avatar{
+            width:90px;
+            height:90px;
+            border-radius:50%;
+            background:white;
+            color:#2563eb;
+            margin:auto;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-size:38px;
+            font-weight:bold;
         }
 
-        .success {
-            color: green;
-            text-align: center;
-            margin-top: 10px;
+        .badge{
+            display:inline-block;
+            background:#10b981;
+            padding:6px 15px;
+            border-radius:20px;
+            margin-top:10px;
+            font-size:13px;
+        }
+
+        .profile-info{
+            margin-top:15px;
+        }
+
+        .profile-info p{
+            margin:8px 0;
+        }
+
+        .success{
+            background:#dcfce7;
+            color:#166534;
+            padding:10px;
+            border-radius:8px;
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        hr{
+            margin:25px 0;
+            border:1px solid #e2e8f0;
+        }
+
+        label{
+            font-weight:bold;
+            color:#334155;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-top:8px;
+            margin-bottom:18px;
+            border:1px solid #d1d5db;
+            border-radius:10px;
+            font-size:15px;
+        }
+
+        input:focus{
+            outline:none;
+            border:1px solid #2563eb;
+        }
+
+        button{
+            width:100%;
+            padding:13px;
+            background:#2563eb;
+            color:white;
+            border:none;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:.3s;
+        }
+
+        button:hover{
+            background:#1d4ed8;
+        }
+
+        .back-btn{
+            display:block;
+            text-align:center;
+            margin-top:25px;
+            background:#0f766e;
+            color:white;
+            padding:12px;
+            border-radius:10px;
+            text-decoration:none;
+        }
+
+        .back-btn:hover{
+            background:#115e59;
         }
 
     </style>
@@ -74,52 +163,117 @@
 <div class="container">
 
     <h1>FinSight</h1>
+    <h2>👤 My Profile</h2>
 
-    <h2>User Profile</h2>
+    <div class="profile-card">
+
+        <div class="avatar">
+            {{ user[1][0] | upper }}
+        </div>
+
+        <h2>{{ user[1] }}</h2>
+
+        <span class="badge">🟢 Verified User</span>
+
+        <div class="profile-info">
+            <p>📧 {{ user[2] }}</p>
+            <p>📱 {{ user[3] if user|length > 3 else 'Not Added' }}</p>
+            <p>🟢 Account Status : Active</p>
+        </div>
+
+    </div>
+
     {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    {% for message in messages %}
-      <p style="color:green; text-align:center; font-weight:bold;">
-        {{ message }}
-      </p>
-    {% endfor %}
-  {% endif %}
-{% endwith %}
-<hr>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
-<h3>Change Password</h3>
+    <hr>
 
-<form action="/change_password" method="POST">
+    <h3>🔒 Security Center</h3>
 
-    <label>Current Password</label><br>
-    <input type="password" name="current_password" required><br><br>
+    <form action="/change_password" method="POST">
 
-    <label>New Password</label><br>
-    <input type="password" name="new_password" required><br><br>
+        <label>Current Password</label>
+        <input type="password"
+               name="current_password"
+               placeholder="Enter Current Password"
+               required>
 
-    <button type="submit">
-        Change Password
-    </button>
+        <label>New Password</label>
+        <input type="password"
+               name="new_password"
+               placeholder="Enter New Password"
+               required>
 
-</form>
-
-    <form action="/update_profile" method="POST">
-        <label>Name</label>
-        <input type="text" name="name" value="{{ user[1] }}" required>
-        <label>Email</label>
-        <input type="email" name="email" value="{{ user[2] }}" required>
-        <label>Phone Number</label>
-
-        <input type="tel" 
-        name="phone" 
-        value="{{ user[3] if user|length > 3 else '' }}"
-        placeholder="Enter Phone Number">
-
-        <button type="submit">Update Profile</button>
+        <button type="submit">
+            🔒 Change Password
+        </button>
 
     </form>
 
-    <a href="/dashboard">Back to Dashboard</a>
+    <hr>
+
+    <h3>📝 Personal Information</h3>
+
+    <form action="/update_profile" method="POST">
+                <label>Name</label>
+        <input
+            type="text"
+            name="name"
+            value="{{ user[1] }}"
+            placeholder="Enter Your Name"
+            required>
+
+        <label>Email</label>
+        <input
+            type="email"
+            name="email"
+            value="{{ user[2] }}"
+            placeholder="Enter Email Address"
+            required>
+
+        
+        <button type="submit">
+            💾 Update Profile
+        </button>
+
+    </form>
+
+    <hr>
+
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:18px;border-radius:12px;">
+
+        <h3 style="margin-top:0;border:none;padding-left:0;">
+            ℹ️ Account Information
+        </h3>
+
+        <p style="margin:8px 0;">
+            👤 <strong>Role:</strong> FinSight User
+        </p>
+
+        <p style="margin:8px 0;">
+            🟢 <strong>Status:</strong> Active
+        </p>
+
+        <p style="margin:8px 0;">
+            🔒 <strong>Security:</strong> Your account information is protected.
+        </p>
+
+        <p style="margin:8px 0;">
+            💙 <strong>Application:</strong> FinSight Personal Finance Tracker
+        </p>
+
+    </div>
+
+    <a href="/dashboard" class="back-btn">
+        ⬅ Back to Dashboard
+    </a>
 
 </div>
 

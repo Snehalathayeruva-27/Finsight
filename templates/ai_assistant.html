@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FinSight AI Assistant</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#f4f7fb;
+    margin:0;
+}
+
+.header{
+
+    background:#0f766e;
+
+    color:white;
+
+    padding:10px;
+
+    font-size:18px;
+
+    text-align:center;
+
+}
+#chat-box{
+    width:90%;
+    max-width:900px;
+    height:420px;
+    margin:20px auto;
+    background:white;
+    border-radius:15px;
+    overflow-y:auto;
+    padding:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+}
+
+
+.user{
+    text-align:right;
+    margin:4px 12px;
+}
+
+
+.bot{
+    text-align:left;
+    margin:4px 12px;
+}
+
+
+
+
+   
+.user span{
+
+    background:#0f766e;
+    color:white;
+
+    padding:8px 12px;
+
+    border-radius:10px;
+
+    display:inline-block;
+
+    font-size:13px;
+
+    line-height:1.3;
+
+    max-width:50%;
+
+}
+
+.bot span{
+
+    background:#e2e8f0;
+    padding:4px 8px;
+    border-radius:8px;
+    display:inline-block;
+    font-size:12px;
+    line-height:1.1;
+
+}
+
+.quick-buttons{
+
+    width:90%;
+    max-width:900px;
+    margin:10px auto;
+
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+
+.quick-buttons button{
+
+    background:#10b981;
+    color:white;
+    border:none;
+    border-radius:20px;
+    padding:10px 15px;
+    cursor:pointer;
+
+}
+
+
+.quick-buttons button:hover{
+
+    background:#059669;
+
+}
+
+
+
+.input-area{
+
+    display:flex;
+    width:90%;
+    max-width:900px;
+    margin:auto;
+    margin-bottom:30px;
+    gap:10px;
+
+}
+
+
+
+input{
+
+    flex:1;
+    padding:15px;
+    font-size:16px;
+    border-radius:20px;
+    border:1px solid #ddd;
+
+}
+
+
+.input-area button{
+
+    padding:15px 25px;
+    background:#0f766e;
+    color:white;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+
+}
+.voice-btn{
+
+    background:#10b981;
+    color:white;
+    border:none;
+    border-radius:50%;
+    width:50px;
+    height:50px;
+    cursor:pointer;
+
+}
+.clear-btn{
+
+    margin-top:10px;
+    padding:8px 15px;
+    background:#ef4444;
+    color:white;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+
+}
+
+
+.clear-btn:hover{
+
+    background:#dc2626;
+
+}
+.clear-btn{
+
+    margin-top:10px;
+    padding:8px 15px;
+    background:#ef4444;
+    color:white;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+
+}
+
+
+.export-btn{
+
+    margin-top:10px;
+    padding:8px 15px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+
+}
+
+
+.clear-btn:hover{
+
+    background:#dc2626;
+
+}
+
+
+.export-btn:hover{
+
+    background:#1d4ed8;
+
+}
+
+
+small{
+
+    color:#64748b;
+    font-size:12px;
+
+}
+.bot button{
+
+    border:none;
+    border-radius:50%;
+    padding:5px 8px;
+    cursor:pointer;
+    margin-left:5px;
+
+}
+.dark-btn{
+
+    margin-top:10px;
+    padding:8px 15px;
+    background:#111827;
+    color:white;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+
+}
+
+
+/* Dark Mode */
+
+.dark-mode{
+
+    background:#111827;
+
+}
+
+
+.dark-mode #chat-box{
+
+    background:#1f2937;
+    color:white;
+
+}
+
+
+.dark-mode .bot span{
+
+    background:#374151;
+    color:white;
+
+}
+
+
+.dark-mode input{
+
+    background:#374151;
+    color:white;
+    border:1px solid #555;
+
+}
+
+
+.dark-mode .header{
+
+    background:#020617;
+
+}
+.ai-profile{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+
+}
+
+
+.ai-icon{
+
+    width:40px;
+    height:40px;
+
+    background:white;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:22px;
+
+}
+
+
+.ai-profile h2{
+
+    margin:0;
+    font-size:18px;
+
+}
+
+
+.ai-profile small{
+
+    font-size:12px;
+
+}
+
+
+.header-buttons{
+
+    margin-top:8px;
+
+}
+
+
+.header-buttons button{
+
+    padding:6px 12px;
+
+    font-size:13px;
+
+}
+small{
+
+    font-size:10px;
+    opacity:0.7;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="header">
+
+<div class="ai-profile">
+
+    <div class="ai-icon">
+        🤖
+    </div>
+
+    <div>
+        <h2>FinSight AI Assistant</h2>
+        <small>Your Personal Finance Companion 🟢</small>
+    </div>
+
+</div>
+
+
+<div class="header-buttons">
+
+<button onclick="clearChat()" class="clear-btn">
+🗑 Clear Chat
+</button>
+
+
+<button onclick="exportPDF()" class="export-btn">
+📄 Export Chat
+</button>
+
+
+<button onclick="darkMode()" class="dark-btn">
+🌙 Dark Mode
+</button>
+
+</div>
+
+</div>
+
+<div id="chat-box"></div>
+
+
+
+<div class="quick-buttons">
+
+<button onclick="quickQuestion('How can I save money?')">
+💰 Save Money
+</button>
+
+
+<button onclick="quickQuestion('Give me budget tips')">
+📊 Budget Tips
+</button>
+
+
+<button onclick="quickQuestion('Explain investment')">
+📈 Investment
+</button>
+
+
+<button onclick="quickQuestion('How to plan my goal?')">
+🎯 Goal Planning
+</button>
+
+</div>
+
+
+
+<div class="input-area">
+
+<input id="question"
+placeholder="Ask your finance question...">
+
+<button onclick="startVoice()">
+🎤
+</button>
+
+<button onclick="sendMessage()">
+Send
+</button>
+
+</div>
+
+
+
+<script>
+
+function saveChat(){
+
+    localStorage.setItem(
+        "finsight_chat",
+        document.getElementById("chat-box").innerHTML
+    );
+
+}
+
+
+function loadChat(){
+
+    let oldChat = localStorage.getItem("finsight_chat");
+
+    if(oldChat){
+
+        document.getElementById("chat-box").innerHTML = oldChat;
+
+    }
+
+}
+
+
+
+function getTime(){
+
+    return new Date().toLocaleTimeString([],{
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+
+}
+
+
+
+
+function clearChat(){
+
+    localStorage.removeItem("finsight_chat");
+
+
+    document.getElementById("chat-box").innerHTML =
+
+    "<div class='bot'><span>👋 Hello! I am <b>FinSight AI Assistant</b>.<br><br>"+
+    "I can help you with:<br>"+
+    "• Budget Planning<br>"+
+    "• Savings Tips<br>"+
+    "• Investment Guidance<br>"+
+    "• Expense Analysis<br>"+
+    "• Goal Planning<br><br>"+
+    "Ask me anything about your finances.</span></div>";
+
+
+    saveChat();
+
+}
+
+
+
+
+
+window.onload=function(){
+
+    loadChat();
+
+
+    if(document.getElementById("chat-box").innerHTML==""){
+
+        clearChat();
+
+    }
+
+};
+
+
+
+
+
+
+function quickQuestion(question){
+
+    document.getElementById("question").value=question;
+
+    sendMessage();
+
+}
+
+
+
+
+
+
+async function sendMessage(){
+
+
+    let question=document.getElementById("question").value;
+
+
+    if(question.trim()=="") return;
+
+
+
+    document.getElementById("chat-box").innerHTML +=
+
+
+    "<div class='user'><span>👤 "+
+    question+
+    "<br><small>⏰ "+getTime()+"</small></span></div>";
+
+
+
+    document.getElementById("question").value="";
+
+
+
+
+    document.getElementById("chat-box").innerHTML +=
+
+
+    "<div class='bot' id='typing'><span>🤖 FinSight AI is typing...</span></div>";
+
+
+
+
+
+    try{
+
+
+        let response = await fetch("/ask_ai",{
+
+            method:"POST",
+
+            headers:{
+
+                "Content-Type":"application/json"
+
+            },
+
+            body:JSON.stringify({
+
+                question:question
+
+            })
+
+        });
+
+
+
+
+        await new Promise(
+            resolve=>setTimeout(resolve,1500)
+        );
+
+
+
+        let data=await response.json();
+
+
+
+
+        let typing=document.getElementById("typing");
+
+
+        if(typing){
+
+            typing.remove();
+
+        }
+
+
+
+
+        document.getElementById("chat-box").innerHTML +=
+
+
+        "<div class='bot'><span>🤖 "+
+        data.reply+
+        "<br><small>⏰ "+getTime()+"</small>"+
+        "<br><br>"+
+        "Was this helpful? "+
+        "<button onclick='feedback(\"yes\")'>👍</button>"+
+        "<button onclick='feedback(\"no\")'>👎</button>"+
+        "</span></div>";
+
+
+
+
+        saveChat();
+
+
+
+        speak(data.reply);
+
+
+    }
+
+
+
+
+    catch(error){
+
+
+
+        let typing=document.getElementById("typing");
+
+
+        if(typing){
+
+            typing.remove();
+
+        }
+
+
+
+        document.getElementById("chat-box").innerHTML +=
+
+
+        "<div class='bot'><span>❌ Something went wrong</span></div>";
+
+    }
+
+
+
+
+    document.getElementById("chat-box").scrollTop =
+    document.getElementById("chat-box").scrollHeight;
+
+
+}
+
+
+
+
+
+
+
+function feedback(type){
+
+
+    if(type=="yes"){
+
+        alert("Thanks for your feedback 👍");
+
+    }
+
+    else{
+
+        alert("Thanks! We will improve our response.");
+
+    }
+
+}
+
+
+
+
+
+
+
+function exportPDF(){
+
+
+    let chat =
+    document.getElementById("chat-box").innerText;
+
+
+
+    let blob = new Blob(
+
+        [chat],
+
+        {type:"text/plain"}
+
+    );
+
+
+
+    let link=document.createElement("a");
+
+
+    link.href=URL.createObjectURL(blob);
+
+
+    link.download="FinSight_AI_Chat.txt";
+
+
+    link.click();
+
+
+}
+
+
+
+
+
+
+
+
+// Voice Input 🎤
+
+function startVoice(){
+
+
+    const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+
+
+    if(!SpeechRecognition){
+
+        alert("Voice recognition not supported");
+
+        return;
+
+    }
+
+
+
+    let recognition=new SpeechRecognition();
+
+
+    recognition.lang="en-IN";
+
+
+    recognition.start();
+
+
+
+    recognition.onstart=function(){
+
+        alert("🎤 Listening...");
+
+    };
+
+
+
+    recognition.onresult=function(event){
+
+
+        let voiceText =
+        event.results[0][0].transcript;
+
+
+
+        document.getElementById("question").value =
+        voiceText;
+
+
+
+        sendMessage();
+
+
+    };
+
+
+
+}
+
+
+
+
+
+
+
+// AI Voice Reply 🔊
+
+function speak(text){
+
+
+    let speech =
+    new SpeechSynthesisUtterance(text);
+
+
+
+    speech.lang="en-IN";
+
+
+    speech.rate=1;
+
+
+
+    window.speechSynthesis.speak(speech);
+
+
+}
+
+
+
+
+
+
+
+// Enter key
+
+document.getElementById("question")
+.addEventListener("keypress",function(e){
+
+
+    if(e.key==="Enter"){
+
+        sendMessage();
+
+    }
+
+
+});
+function darkMode(){
+
+    document.body.classList.toggle("dark-mode");
+
+
+    let button =
+    document.querySelector(".dark-btn");
+
+
+    if(document.body.classList.contains("dark-mode")){
+
+        button.innerHTML="☀️ Light Mode";
+
+    }
+    else{
+
+        button.innerHTML="🌙 Dark Mode";
+
+    }
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>

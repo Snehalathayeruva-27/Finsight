@@ -1,4 +1,7 @@
-from flask import Flask, render_template, request, redirect, session, flash, send_file
+from flask import Flask, render_template, request, redirect, session,flash, send_file
+import os
+from dotenv import load_dotenv
+load_dotenv()
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import (
@@ -14,6 +17,10 @@ import sqlite3
 import os
 from openpyxl import Workbook
 from datetime import datetime
+from flask import request, jsonify
+from google import genai
+
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 app = Flask(__name__)
 app.secret_key = "finsight_secret_key"
@@ -638,6 +645,59 @@ def savings():
         "savings.html",
         savings=savings
     )
+@app.route("/edit_budget/<int:id>", methods=["GET", "POST"])
+def edit_budget(id):
+
+    conn = sqlite3.connect("database.db")
+    cursor = conn.cursor()
+
+    if request.method == "POST":
+
+        budget_name = request.form["budget_name"]
+        amount = request.form["amount"]
+        category = request.form["category"]
+        start_date = request.form["start_date"]
+
+        cursor.execute("""
+            UPDATE budgets
+            SET budget_name=?,
+                amount=?,
+                category=?,
+                start_date=?
+            WHERE id=?
+        """, (budget_name, amount, category, start_date, id))
+
+        conn.commit()
+        conn.close()
+
+        flash("Budget Updated Successfully!")
+        return redirect("/budget")
+
+    cursor.execute("""
+        SELECT id, budget_name, amount, category, start_date
+        FROM budgets
+        WHERE id=?
+    """, (id,))
+
+    budget = cursor.fetchone()
+
+    conn.close()
+
+    return render_template("edit_budget.html", budget=budget)
+@app.route("/delete_budget/<int:id>")
+def delete_budget(id):
+
+    conn = sqlite3.connect("database.db")
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM budgets WHERE id=?", (id,))
+    conn.commit()
+
+    conn.close()
+
+    flash("Budget Deleted Successfully!")
+
+    return redirect("/budget")
 @app.route("/add_savings", methods=["POST"])
 def add_savings():
 
@@ -1598,35 +1658,58 @@ def expense_analytics():
 
     user_id = session["user_id"]
 
-    # Pie Chart
+    # Category/Expense wise chart
+    cursor.execute("""
+        SELECT category,
+               SUM(amount)
+        FROM expenses
+        WHERE user_id=?
+        GROUP BY category
+    """, (user_id,))
+
+    expenses = cursor.fetchall()
+
+
+    # Monthly Expense Trend
+    # Monthly Expense Trend
+
+    cursor.execute("""
+
+    SELECT 
+        strftime('%m', date),
+        SUM(amount)
+    FROM expenses
+    WHERE user_id=?
+    GROUP BY strftime('%m', date)
+    ORDER BY strftime('%m', date)
+    """, (user_id,))
+
+    trend = cursor.fetchall()
+
+
+
+    # Top 5 Expenses
     cursor.execute("""
         SELECT expense_name,
                SUM(amount)
         FROM expenses
         WHERE user_id=?
         GROUP BY expense_name
-    """,(user_id,))
+        ORDER BY SUM(amount) DESC
+        LIMIT 5
+    """ , (user_id,))
 
-    expenses = cursor.fetchall()
+    top_expenses = cursor.fetchall()
 
-    # Monthly Trend
-    cursor.execute("""
-        SELECT strftime('%m', date),
-               SUM(amount)
-        FROM expenses
-        WHERE user_id=?
-        GROUP BY strftime('%m', date)
-        ORDER BY strftime('%m', date)
-    """,(user_id,))
-
-    trend = cursor.fetchall()
 
     conn.close()
+
 
     return render_template(
         "expense_analytics.html",
         expenses=expenses,
-        trend=trend
+        trend=trend,
+        top_expenses=top_expenses
     )
 @app.route("/reports")
 def reports():
@@ -1649,11 +1732,13 @@ def reports():
 
     # Download History
     cursor.execute("""
-        SELECT report_type, download_date
-        FROM download_history
-        WHERE user_id=?
-        ORDER BY id DESC
-    """, (user_id,))
+    SELECT id,
+           report_type,
+           download_date
+    FROM download_history
+    WHERE user_id=?
+    ORDER BY id DESC
+""", (user_id,))
 
     history = cursor.fetchall()
     
@@ -1666,6 +1751,26 @@ def reports():
         total_expense=total_expense,
         history=history
     )
+@app.route("/delete_report/<int:report_id>")
+def delete_report(report_id):
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    conn = sqlite3.connect("database.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        DELETE FROM download_history
+        WHERE id=? AND user_id=?
+    """, (report_id, session["user_id"]))
+
+    conn.commit()
+    conn.close()
+
+    flash("Report deleted successfully!")
+
+    return redirect("/reports")
 @app.route("/download_pdf")
 def download_pdf():
 
@@ -2101,7 +2206,8 @@ def update_profile():
 
     cursor.execute("""
         UPDATE users
-        SET name=?,
+        SET
+            name=?,
             email=?
         WHERE id=?
     """, (
@@ -2158,7 +2264,110 @@ def change_password():
     flash("Password Changed Successfully!")
 
     return redirect("/profile")
+@app.route("/ai_assistant")
+def ai_assistant():
+    if "user_id" not in session:
+        return redirect("/")
+    return render_template("ai_assistant.html")
+@app.route("/ask_ai", methods=["POST"])
+def ask_ai():
 
+    if "user_id" not in session:
+        return jsonify({"reply": "Please login first."})
+
+    data = request.get_json()
+    question = data.get("question", "")
+    user_id = session["user_id"]
+
+    try:
+        conn = sqlite3.connect("database.db")
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT IFNULL(SUM(amount),0) FROM income WHERE user_id=?", (user_id,))
+        total_income = cursor.fetchone()[0]
+
+        cursor.execute("SELECT IFNULL(SUM(amount),0) FROM expenses WHERE user_id=?", (user_id,))
+        total_expense = cursor.fetchone()[0]
+
+        cursor.execute("SELECT IFNULL(SUM(amount),0) FROM savings WHERE user_id=?", (user_id,))
+        total_savings = cursor.fetchone()[0]
+
+        cursor.execute("SELECT IFNULL(SUM(amount),0) FROM budgets WHERE user_id=?", (user_id,))
+        total_budget = cursor.fetchone()[0]
+
+        conn.close()
+
+        balance = total_income - total_expense
+
+        prompt = f"""
+You are FinSight AI Assistant.
+
+User Financial Details:
+Income: ₹{total_income}
+Expense: ₹{total_expense}
+Savings: ₹{total_savings}
+Budget: ₹{total_budget}
+Balance: ₹{balance}
+
+Answer only finance-related questions.
+Keep answers short and professional.
+
+User Question:
+{question}
+"""
+
+        response = client.models.generate_content(
+            model="gemini-2.5-pro",
+            contents=prompt
+        )
+
+        return jsonify({"reply": response.text})
+
+    except Exception:
+
+        q = question.lower()
+
+        if "save" in q:
+            reply = "To save more money, track your daily expenses, follow a monthly budget, and save at least 20% of your income."
+
+        elif "budget" in q:
+            reply = "Follow the 50/30/20 budgeting rule: 50% for needs, 30% for wants, and 20% for savings."
+
+        elif "investment" in q:
+            reply = "Diversify your investments and invest regularly according to your financial goals."
+
+        elif "expense" in q:
+            reply = "Monitor your expenses regularly and reduce unnecessary spending to improve your savings."
+
+        elif "health" in q:
+            reply = "Maintain a balance between your income, expenses, savings, and investments to improve your financial health."
+
+        elif "hello" in q or "hi" in q:
+            reply = "Hello! 👋 I am FinSight AI Assistant. How can I help you with your personal finances today?"
+
+        elif "goal" in q:
+            reply = "Set realistic financial goals, monitor your progress regularly, and save consistently to achieve them."
+
+        elif "income" in q:
+            reply = "Increasing your income through additional skills, part-time work, or investments can improve your financial stability."
+
+        elif "loan" in q:
+           reply = "Pay high-interest loans first and avoid taking unnecessary debt."
+
+        elif "emergency" in q:
+           reply = "Maintain an emergency fund covering at least 3–6 months of your essential expenses."
+
+        elif "credit" in q:
+           reply = "Pay your bills on time and keep your credit utilization low to maintain a good credit score."
+
+        elif "thanks" in q or "thank you" in q:
+            reply = "You're welcome! 😊 I'm always here to help with your financial planning."
+        else:
+            reply = "I can help you with budgeting, savings, investments, expense tracking, and financial planning."
+
+        return jsonify({"reply": reply})
+
+    
 
 @app.route("/logout")
 def logout():

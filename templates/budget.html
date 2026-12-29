@@ -58,6 +58,61 @@
             color: #2563eb;
             text-decoration: none;
         }
+        .budget-table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+            background:white;
+        }
+
+        .budget-table th{
+            background:#2563eb;
+            color:white;
+            padding:12px;
+    }
+
+        .budget-table td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+.budget-table tr:hover{
+    background:#f8f9ff;
+}
+
+.edit-btn{
+    display:inline-block;
+    background:#2563eb;
+    color:white;
+    padding:6px 12px;
+    border-radius:6px;
+    text-decoration:none;
+    margin-right:5px;
+    margin-top:0;
+}
+
+.edit-btn:hover{
+    background:#1d4ed8;
+}
+
+.delete-btn{
+    display:inline-block;
+    background:#ef4444;
+    color:white;
+    padding:6px 12px;
+    border-radius:6px;
+    text-decoration:none;
+    margin-top:0;
+}
+
+.delete-btn:hover{
+    background:#dc2626;
+}
+
+.container{
+    width:700px;
+}
 
     </style>
 
@@ -101,33 +156,47 @@
 
     </form>
 <br><br>
-
 <h2>Budget History</h2>
 
-<table border="1" width="100%">
+<table class="budget-table">
 
     <tr>
         <th>Budget Name</th>
         <th>Amount</th>
         <th>Category</th>
         <th>Start Date</th>
+        <th>Action</th>
     </tr>
-
 
     {% for budget in budgets %}
 
     <tr>
-        <td>{{ budget[0] }}</td>
-        <td>₹{{ budget[1] }}</td>
-        <td>{{ budget[2] }}</td>
+        <td>{{ budget[1] }}</td>
+        <td>₹{{ budget[2] }}</td>
         <td>{{ budget[3] }}</td>
+        <td>{{ budget[4] }}</td>
+
+        <td>
+
+            <a href="/edit_budget/{{ budget[0] }}" class="edit-btn">
+                Edit
+            </a>
+
+            <a href="/delete_budget/{{ budget[0] }}"
+               class="delete-btn"
+               onclick="return confirm('Delete this budget?')">
+                Delete
+            </a>
+
+        </td>
+
     </tr>
 
     {% endfor %}
 
-
 </table>
-    <a href="/dashboard">Back to Dashboard</a>
+
+<a href="/dashboard">⬅ Back to Dashboard</a>
 
 </div>
 

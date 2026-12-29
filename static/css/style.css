@@ -3054,3 +3054,48 @@ table{
     margin:0 auto;
     padding:30px;
 }
+.quick-buttons{
+
+width:90%;
+
+max-width:900px;
+
+margin:auto;
+
+margin-top:20px;
+
+display:flex;
+
+gap:10px;
+
+flex-wrap:wrap;
+
+}
+
+.quick-buttons button{
+
+border-radius:20px;
+
+padding:10px 15px;
+
+background:#10b981;
+
+}
+
+.quick-buttons button:hover{
+
+background:#059669;
+
+}
+.delete-btn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.delete-btn:hover{
+    background:#dc2626;
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Budget</title>
+
+    <style>
+        body{
+            font-family:Arial,sans-serif;
+            background:#f2f5ff;
+        }
+
+        .container{
+            width:400px;
+            margin:50px auto;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+            box-shadow:0 0 15px gray;
+        }
+
+        h2{
+            text-align:center;
+            color:#2563eb;
+        }
+
+        label{
+            font-weight:bold;
+        }
+
+        input,select{
+            width:100%;
+            padding:10px;
+            margin:8px 0 15px;
+            border:1px solid #ccc;
+            border-radius:5px;
+            box-sizing:border-box;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            background:#2563eb;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        a{
+            display:block;
+            text-align:center;
+            margin-top:15px;
+            text-decoration:none;
+            color:#2563eb;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Edit Budget</h2>
+
+<form method="POST">
+
+<label>Budget Name</label>
+<input type="text" name="budget_name" value="{{ budget[1] }}" required>
+
+<label>Amount</label>
+<input type="number" name="amount" value="{{ budget[2] }}" required>
+
+<label>Category</label>
+
+<select name="category">
+
+<option value="Food" {% if budget[3]=='Food' %}selected{% endif %}>Food</option>
+<option value="Travel" {% if budget[3]=='Travel' %}selected{% endif %}>Travel</option>
+<option value="Shopping" {% if budget[3]=='Shopping' %}selected{% endif %}>Shopping</option>
+<option value="Education" {% if budget[3]=='Education' %}selected{% endif %}>Education</option>
+<option value="Health" {% if budget[3]=='Health' %}selected{% endif %}>Health</option>
+<option value="Entertainment" {% if budget[3]=='Entertainment' %}selected{% endif %}>Entertainment</option>
+<option value="Bills" {% if budget[3]=='Bills' %}selected{% endif %}>Bills</option>
+<option value="Investment" {% if budget[3]=='Investment' %}selected{% endif %}>Investment</option>
+<option value="Savings" {% if budget[3]=='Savings' %}selected{% endif %}>Savings</option>
+<option value="Other" {% if budget[3]=='Other' %}selected{% endif %}>Other</option>
+
+</select>
+
+<label>Start Date</label>
+
+<input type="date" name="start_date" value="{{ budget[4] }}" required>
+
+<button type="submit">Update Budget</button>
+
+</form>
+
+<a href="/budget">⬅ Back to Budget</a>
+
+</div>
+
+</body>
+</html>

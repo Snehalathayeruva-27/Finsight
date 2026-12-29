@@ -18,7 +18,6 @@ def create_database():
         password TEXT
     )
     """)
-
     # Expenses table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS expenses(
