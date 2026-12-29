@@ -1,12 +1,18 @@
 # 💰 FinSight – Smart Personal Finance Tracker
 
-**A Smart and Secure Personal Finance Management Application**
+### A Smart, Secure & AI-Powered Personal Finance Management Application
+
+🌐 **Live Demo:** https://finsight-que6.onrender.com
+
+📂 **GitHub Repository:** https://github.com/Snehalathayeruva-27/Finsight
+
+---
 
 ## 📌 About the Project
 
-FinSight is a web-based personal finance management application developed using Python Flask and SQLite. It helps users manage their income, expenses, budgets, and savings in one place.
+FinSight is a web-based personal finance management application developed using Python Flask and SQLite. It helps users manage their income, expenses, budgets, savings, investments, and financial goals in one place.
 
-The application provides financial reports, expense analytics, and an AI-powered assistant to support better financial planning.
+The application provides interactive financial analytics, downloadable financial reports, financial health insights, and an AI-powered assistant to support smarter financial decisions.
 
 ## ✨ Key Features
 
@@ -14,18 +20,47 @@ The application provides financial reports, expense analytics, and an AI-powered
 - 💵 Income Management
 - 💳 Expense Tracking
 - 📊 Budget Management
-- 🎯 Savings Management
-- 📈 Financial Reports
-- 📉 Expense Analytics
-- 🤖 AI Assistant
+- 💰 Savings Management
+- 📈 Investment Tracking
+- 🎯 Financial Goal Planning
+- 📉 Expense Analytics and Visualizations
+- 🧾 PDF Financial Reports
+- 📊 Excel Financial Reports
+- 🤖 AI-Powered Financial Assistant
+- ❤️ Financial Health Score
+- 💡 Smart Financial Insights
+- 👤 User Profile Management
 
 ## 🛠️ Technologies Used
 
-- **Programming Language:** Python
-- **Backend:** Flask
-- **Database:** SQLite
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap
-- **AI Integration:** Gemini API
+| Technology | Purpose |
+|---|---|
+| Python | Programming Language |
+| Flask | Backend Framework |
+| SQLite | Database |
+| HTML | Frontend Structure |
+| CSS | Styling |
+| JavaScript | Interactivity |
+| Bootstrap | Responsive UI |
+| Gemini API | AI Integration |
+| ReportLab | PDF Generation |
+| OpenPyXL | Excel Generation |
+
+## 📸 Application Screenshots
+
+Screenshots of the application will be added here.
+
+- Login Page
+- Dashboard
+- Income Management
+- Expense Tracking
+- Budget Management
+- Savings Management
+- Investment Management
+- Goal Planning
+- Analytics Dashboard
+- Financial Reports
+- AI Assistant
 
 ## 📂 Project Structure
 
@@ -39,7 +74,8 @@ FinSight/
 ├── templates/
 ├── static/
 ├── Financial_Report.pdf
-└── Financial_Report.xlsx
+├── Financial_Report.xlsx
+└── README.md
 ```
 
 ## ⚙️ Installation and Setup
@@ -98,7 +134,13 @@ http://127.0.0.1:5000/
 
 ## 🎯 Project Objective
 
-The main objective of FinSight is to provide a simple and user-friendly platform for managing personal finances, monitoring expenses, planning budgets, and tracking savings.
+The main objective of FinSight is to provide a simple and user-friendly platform for managing personal finances, monitoring spending habits, planning budgets, tracking investments, and achieving financial goals.
+
+## 🚀 Deployment
+
+FinSight is deployed online using Render.
+
+**Live Application:** https://finsight-que6.onrender.com
 
 ## 👩‍💻 Developer
 
@@ -108,6 +150,8 @@ B.Tech – Information Technology
 
 GitHub: [Snehalathayeruva-27](https://github.com/Snehalathayeruva-27)
 
----
+## ⭐ Thank You!
 
-⭐ Thank you for visiting FinSight! Feel free to explore the project.
+Thank you for visiting FinSight!
+
+Feel free to explore the project and share your feedback.
