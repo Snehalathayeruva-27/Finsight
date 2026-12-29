@@ -1,7 +1,7 @@
 from datetime import date
 import sqlite3
 
-from matplotlib import category
+
 
 def create_database():
 
@@ -98,5 +98,3 @@ def create_database():
     conn.commit()
     conn.close()
 
-
-create_database()

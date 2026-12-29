@@ -28,21 +28,12 @@ app.secret_key = "finsight_secret_key"
 
 # ---------------- DATABASE ----------------
 
-conn = sqlite3.connect("database.db")
-cursor = conn.cursor()
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS savings(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER,
-    savings_name TEXT,
-    amount REAL,
-    date TEXT
-)
-""")
+# ---------------- DATABASE ----------------
 
-conn.commit()
-conn.close()
+from database import create_database
+
+create_database()
 
 
 # ---------------- LOGIN ----------------
@@ -147,34 +138,34 @@ def dashboard():
     conn = sqlite3.connect("database.db")
     cursor = conn.cursor()
 
-    # ---------------- Total Income ----------------
-    cursor.execute(
-        "SELECT SUM(amount) FROM income WHERE user_id=?",
-        (user_id,)
-    )
-    total_income = cursor.fetchone()[0] or 0
-
-    # ---------------- Total Expense ----------------
-    cursor.execute(
-        "SELECT SUM(amount) FROM expenses WHERE user_id=?",
-        (user_id,)
-    )
-    total_expense = cursor.fetchone()[0] or 0
-
-    # ---------------- Expense Category ----------------
+    # Total Income
     cursor.execute("""
-        SELECT expense_name,
-               SUM(amount)
+        SELECT IFNULL(SUM(amount), 0)
+        FROM income
+        WHERE user_id=?
+    """, (user_id,))
+    total_income = cursor.fetchone()[0]
+
+    # Total Expense
+    cursor.execute("""
+        SELECT IFNULL(SUM(amount), 0)
+        FROM expenses
+        WHERE user_id=?
+    """, (user_id,))
+    total_expense = cursor.fetchone()[0]
+
+    # Expense Category
+    cursor.execute("""
+        SELECT expense_name, SUM(amount)
         FROM expenses
         WHERE user_id=?
         GROUP BY expense_name
     """, (user_id,))
     expense_chart = cursor.fetchall()
 
-    # ---------------- Monthly Expense Trend ----------------
+    # Monthly Expense Trend
     cursor.execute("""
-        SELECT strftime('%m', date),
-               SUM(amount)
+        SELECT strftime('%m', date), SUM(amount)
         FROM expenses
         WHERE user_id=?
         GROUP BY strftime('%m', date)
@@ -182,25 +173,26 @@ def dashboard():
     """, (user_id,))
     expense_trend = cursor.fetchall()
 
-    # ---------------- Budget ----------------
-    cursor.execute(
-        "SELECT SUM(amount) FROM budgets WHERE user_id=?",
-        (user_id,)
-    )
-    total_budget = cursor.fetchone()[0] or 0
-
-    # ---------------- Investment ----------------
+    # Total Budget
     cursor.execute("""
-        SELECT SUM(invested_amount),
-               SUM(current_value)
+        SELECT IFNULL(SUM(amount), 0)
+        FROM budgets
+        WHERE user_id=?
+    """, (user_id,))
+    total_budget = cursor.fetchone()[0]
+
+    # Investment
+    cursor.execute("""
+        SELECT
+            IFNULL(SUM(invested_amount), 0),
+            IFNULL(SUM(current_value), 0)
         FROM investments
         WHERE user_id=?
     """, (user_id,))
-
     investment = cursor.fetchone()
 
-    total_investment = investment[0] or 0
-    current_value = investment[1] or 0
+    total_investment = investment[0]
+    current_value = investment[1]
 
     profit = current_value - total_investment
 
@@ -208,57 +200,47 @@ def dashboard():
         returns = round((profit / total_investment) * 100, 2)
     else:
         returns = 0
-    
 
-    
-    # ---------------- Transactions ----------------
-
+    # Transactions
     cursor.execute("""
-        SELECT id,
-               income_name,
-               amount,
-               date,
-               'Income'
+        SELECT id, income_name, amount, date, 'Income'
         FROM income
         WHERE user_id=?
     """, (user_id,))
     income_data = cursor.fetchall()
 
     cursor.execute("""
-    SELECT id,
-           expense_name,
-           amount,
-           date,
-           'Expense',
-           payment_mode
-    FROM expenses
-    WHERE user_id=?
-""", (user_id,))
+        SELECT id, expense_name, amount, date, 'Expense', payment_mode
+        FROM expenses
+        WHERE user_id=?
+    """, (user_id,))
     expense_data = cursor.fetchall()
 
     transactions = income_data + expense_data
+
     search = request.args.get("search", "")
 
     if search:
-       transactions = [
-        t for t in transactions
-        if search.lower() in str(t[1]).lower()
-    ]
+        transactions = [
+            t for t in transactions
+            if search.lower() in str(t[1]).lower()
+        ]
+
     transactions.sort(key=lambda x: x[3], reverse=True)
 
-    # ---------------- Financial Health ----------------
-
+    # Financial Health
     monthly_income = total_income
     monthly_expense = total_expense
     monthly_savings = monthly_income - monthly_expense
 
     if monthly_income > 0:
-        health_score = round((monthly_savings / monthly_income) * 100)
+        health_score = round(
+            (monthly_savings / monthly_income) * 100
+        )
     else:
         health_score = 0
 
-    if health_score < 0:
-        health_score = 0
+    health_score = max(0, min(100, health_score))
 
     if health_score >= 80:
         health_status = "Excellent"
@@ -269,51 +251,54 @@ def dashboard():
     else:
         health_status = "Poor"
 
-    # ---------------- Budget Recommendation ----------------
-
+    # Budget Recommendation
     if total_expense > total_income:
-        recommendation = "⚠️ Your expenses are higher than your income. Reduce unnecessary spending."
-
+        recommendation = "Your expenses are higher than your income. Reduce unnecessary spending."
     elif monthly_savings <= 0:
-        recommendation = "⚠️ Try to save some amount every month."
-
+        recommendation = "Try to save some amount every month."
     elif monthly_savings < total_income * 0.20:
-        recommendation = "💡 Increase your monthly savings to at least 20% of your income."
-
+        recommendation = "Increase your monthly savings to at least 20% of your income."
     else:
-        recommendation = "✅ Excellent! Your financial management is on the right track."
+        recommendation = "Excellent! Your financial management is on the right track."
 
-    # ---------------- Notification ----------------
-
+    # Notifications
     notifications = []
-   
-   # Savings Notification
+
     if monthly_savings > 0:
-          notifications.append(f"🎉 Great! You saved ₹{monthly_savings:,.0f} this month.")
+        notifications.append(
+            f"Great! You saved ₹{monthly_savings:,.0f} this month."
+        )
     else:
-          notifications.append("⚠️ No savings this month.")
-   
-   # Budget Notification
+        notifications.append("No savings this month.")
+
     if total_budget > 0:
         if total_expense > total_budget:
-           exceeded = total_expense - total_budget
-           notifications.append(f"🔴 Budget exceeded by ₹{exceeded:,.0f}")
+            exceeded = total_expense - total_budget
+            notifications.append(
+                f"Budget exceeded by ₹{exceeded:,.0f}"
+            )
+        else:
+            remaining = total_budget - total_expense
+            notifications.append(
+                f"Budget remaining ₹{remaining:,.0f}"
+            )
     else:
-           remaining = total_budget - total_expense
-           notifications.append(f"🟢 Budget remaining ₹{remaining:,.0f}")
-   
-   # Investment Notification
+        notifications.append("No budget created.")
+
     if profit > 0:
-           notifications.append(f"📈 Investment Profit ₹{profit:,.0f}")
+        notifications.append(
+            f"Investment Profit ₹{profit:,.0f}"
+        )
     elif profit < 0:
-           notifications.append(f"📉 Investment Loss ₹{abs(profit):,.0f}")
+        notifications.append(
+            f"Investment Loss ₹{abs(profit):,.0f}"
+        )
     else:
-           notifications.append("➖ No Profit / Loss")
-   
-   # Health Notification
-    notifications.append(f"❤️ Financial Health : {health_status}")
-       
-   
+        notifications.append("No Profit / Loss")
+
+    notifications.append(
+        f"Financial Health: {health_status}"
+    )
 
     conn.close()
 
@@ -336,8 +321,12 @@ def dashboard():
         health_score=health_score,
         health_status=health_status,
         recommendation=recommendation,
-        notifications=notifications,
+        notifications=notifications
     )
+
+    
+    
+       
 
     
 @app.route("/income", methods=["GET", "POST"])
